@@ -28,9 +28,26 @@ input{width:100%;font:inherit;font-size:30px;text-align:center;background:#000;c
 .jogo .go{margin-top:auto;font-family:"Press Start 2P",monospace;font-size:10px;background:var(--y);color:#111;padding:10px;text-align:center;box-shadow:3px 3px 0 #000}
 .blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
 .tiny{font-size:18px;color:#8f86b8;text-align:center}
+#troca{position:fixed;right:8px;top:8px;z-index:20;font-family:"Press Start 2P",monospace;font-size:9px;background:#2a2050;color:#fff;border:3px solid #fff;box-shadow:3px 3px 0 #000;padding:8px 10px;text-decoration:none}
+#escolha{position:fixed;inset:0;z-index:50;background:#1b1430;background-image:linear-gradient(#ffffff07 2px,transparent 2px),linear-gradient(90deg,#ffffff07 2px,transparent 2px);background-size:16px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;overflow:auto}
+#escolha h2{font-family:"Press Start 2P",monospace;font-size:clamp(16px,4.4vw,32px);line-height:1.4;text-align:center;margin:0;color:var(--y);text-shadow:3px 3px 0 var(--r),6px 6px 0 #000}
+#escolha .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;width:100%;max-width:640px}
+#escolha button{font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;background:#2a2050;color:var(--ink);border:4px solid #fff;box-shadow:0 0 0 4px #000,8px 8px 0 4px #000;padding:22px 14px}
+#escolha button:hover,#escolha button:focus{border-color:var(--y);outline:none;transform:translate(-2px,-2px)}
+#escolha .ic{font-size:64px;line-height:1}
+#escolha b{font-family:"Press Start 2P",monospace;font-size:15px;color:var(--y)}
+#escolha span{font-size:21px;color:#d7d0f5;text-align:center;line-height:1.15}
 </style>
 </head>
 <body>
+<div id="escolha">
+ <h2>O QUE VOCÊ VAI<br>ESTUDAR HOJE?</h2>
+ <div class="ops">
+  <button id="opPol"><div class="ic">🚓</div><b>POLÍCIA</b><span>Estudos PCPE: Direito, Português e legislação, com os jogos e o dicionário jurídico</span></button>
+  <button id="opDev"><div class="ic">💻</div><b>PROGRAMADOR</b><span>Estudos DEV: termos de programação, com glossário, Detetive DEV e Dev Fighter</span></button>
+ </div>
+</div>
+<a id="troca" href="dev/">💻 PROGRAMADOR</a>
 <main>
  <h1>ESTUDOS<br>PCPE</h1>
  <p class="sub">Agente de Polícia · Cebraspe · questões A–E inspiradas no edital. Escolha um jogo e estude jogando.</p>
@@ -53,6 +70,14 @@ function ola(){const n=i.value.trim();document.getElementById("ola").textContent
 i.value=ler();ola();
 i.addEventListener("input",()=>{try{localStorage.setItem(K,JSON.stringify(i.value.trim()))}catch(e){}ola()});
 document.querySelectorAll(".jogo").forEach(a=>a.addEventListener("click",e=>{if(!i.value.trim()){try{localStorage.setItem(K,JSON.stringify("Agente"))}catch(x){}}}));
+</script>
+<script>
+(function(){const E=document.getElementById("escolha"),K="estudos:area";let a="";try{a=sessionStorage.getItem(K)||""}catch(e){}
+ if(/[?&]area=pcpe/.test(location.search))a="pcpe";
+ if(a==="pcpe")E.style.display="none";
+ document.getElementById("opPol").onclick=()=>{try{sessionStorage.setItem(K,"pcpe")}catch(e){}E.style.display="none"};
+ document.getElementById("opDev").onclick=()=>{location.href="dev/"};
+})();
 </script>
 </body>
 </html>
