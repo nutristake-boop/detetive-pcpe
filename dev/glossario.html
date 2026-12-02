@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1b1430">
+<title>Glossário DEV · Estudos DEV</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--y:#ffd23f;--r:#c8102e;--ink:#f3f0ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#1b1430;color:var(--ink);font-family:VT323,monospace;font-size:22px}
+body{background-image:linear-gradient(#ffffff07 2px,transparent 2px),linear-gradient(90deg,#ffffff07 2px,transparent 2px);background-size:16px 16px}
+main{max-width:900px;margin:0 auto;padding:56px 14px 60px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:"Press Start 2P",monospace;font-size:clamp(20px,5.5vw,40px);line-height:1.3;text-align:center;margin:0;color:var(--y);text-shadow:3px 3px 0 var(--r),6px 6px 0 #000}
+.sub{text-align:center;color:#c9c2e8;margin:0}
+#busca{width:100%;font:inherit;font-size:26px;background:#000;color:#fff;border:4px solid #fff;padding:8px 12px;box-shadow:0 0 0 3px #000,5px 5px 0 3px #000}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font-family:"Press Start 2P",monospace;font-size:9px;background:#2a2050;color:#fff;border:3px solid #fff;padding:7px 8px;cursor:pointer;box-shadow:3px 3px 0 #000}
+.chip.on{background:var(--y);color:#111}
+.sec{font-family:"Press Start 2P",monospace;font-size:12px;line-height:1.5;color:#111;background:var(--y);padding:10px 12px;border:3px solid #fff;box-shadow:4px 4px 0 #000;margin-top:10px}
+.termo{background:#2a2050;border:3px solid #fff;box-shadow:4px 4px 0 #000;padding:10px 12px}
+.termo b{display:block;font-family:"Press Start 2P",monospace;font-size:11px;line-height:1.5;color:var(--y);margin-bottom:6px}
+.termo p{margin:0;line-height:1.15;font-size:21px}
+.termo .ex{margin-top:6px;color:#9be7ff;font-size:20px}
+.termo .ex:before{content:"Exemplo: ";color:#7fb9cc}
+.termo .dk{margin-top:4px;color:#ffe9a0;font-size:20px}
+.termo .m{font-size:14px;margin-left:6px}
+.vazio{text-align:center;color:#c9c2e8;padding:20px}
+#cont{font-family:"Press Start 2P",monospace;font-size:9px;color:#9be7ff;text-align:center}
+#voltarG{position:fixed;left:8px;top:8px;z-index:30;font-family:"Press Start 2P",monospace;font-size:9px;background:#2a2050;color:#fff;border:3px solid #fff;box-shadow:3px 3px 0 #000;padding:8px 10px;text-decoration:none}
+#pdf{position:fixed;right:8px;top:8px;z-index:30;font-family:"Press Start 2P",monospace;font-size:9px;background:var(--y);color:#111;border:3px solid #fff;box-shadow:3px 3px 0 #000;padding:8px 10px;text-decoration:none}
+#topo{position:fixed;right:10px;bottom:10px;font-family:"Press Start 2P",monospace;font-size:12px;background:#2a2050;color:#fff;border:3px solid #fff;padding:8px 11px;box-shadow:3px 3px 0 #000;cursor:pointer}
+mark{background:var(--y);color:#111}
+</style>
+</head>
+<body>
+<a id="voltarG" href="index.html">◀ VOLTAR</a><a id="pdf" href="Glossario_DEV.pdf" download>⬇ PDF</a>
+<main>
+ <h1>📖 GLOSSÁRIO<br>DEV</h1>
+ <p class="sub">Os termos de programação explicados em palavras simples, com exemplo dos seus sistemas e uma dica. Digite para buscar ou escolha um tema. 📌 = veio do seu glossário.</p>
+ <input id="busca" type="search" placeholder="Buscar: API, commit, cache..." autocomplete="off">
+ <div class="chips" id="chips"></div>
+ <div id="cont"></div>
+ <div id="lista"></div>
+</main>
+<button id="topo" onclick="scrollTo({top:0,behavior:'smooth'})">▲</button>
+<script src="dados.js"></script>
+<script>
+const D=GLOSS;
+let tema=-1;
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function hl(t,q){if(!q)return esc(t);const n=norm(t),i=n.indexOf(q);if(i<0)return esc(t);return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))}
+document.getElementById("chips").innerHTML='<button class="chip on" data-i="-1">TODOS</button>'+D.map(s=>s.s.replace(/^\d+\. /,"").toUpperCase()).map((l,i)=>`<button class="chip" data-i="${i}">${i+1}. ${l}</button>`).join("");
+document.getElementById("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;tema=+b.dataset.i;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));render()};
+function render(){const q=norm(document.getElementById("busca").value.trim());let h="",n=0;
+ D.forEach((s,i)=>{if(tema>=0&&i!==tema)return;const it=s.t.filter(t=>!q||norm(t.a+" "+t.b+" "+t.e+" "+(t.p||"")).includes(q));if(!it.length)return;n+=it.length;
+  h+=`<div class="sec">${s.ic||""} ${esc(s.s)}</div>`+it.map(t=>`<div class="termo"><b>${hl(t.a,q)}${t.m?'<span class="m">📌</span>':''}</b><p>${hl(t.b,q)}</p>${t.e&&t.e!=="—"?`<p class="ex">${hl(t.e,q)}</p>`:""}${t.p?`<p class="dk">💡 ${hl(t.p,q)}</p>`:""}</div>`).join("")});
+ document.getElementById("lista").innerHTML=h||'<div class="vazio">Nenhum termo encontrado.</div>';
+ document.getElementById("cont").textContent=n+" termo(s)"}
+document.getElementById("busca").addEventListener("input",render);render();
+</script>
+</body>
+</html>

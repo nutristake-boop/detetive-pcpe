@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1b1430">
+<title>Detetive DEV · Estudos DEV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0b1e;--ink:#f4f0e6;--y:#ffd447;--r:#e8433f;--g:#4fd16b;--b:#3b6fe0;--pur:#2a1f4d;--pur2:#3d2d6e;--edge:#120c26}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"VT323",ui-monospace,monospace;font-size:22px;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.px{font-family:"Press Start 2P",ui-monospace,monospace;letter-spacing:.5px}
+button{font-family:inherit;cursor:pointer}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;overflow:auto}
+.scr{display:none;width:100%;max-width:980px;padding:14px 12px 24px;flex-direction:column;align-items:center;gap:14px}
+.scr.on{display:flex}
+/* bordas estilo cartucho */
+.win{background:var(--pur);border:4px solid var(--ink);box-shadow:0 0 0 4px var(--edge),6px 6px 0 4px #000;padding:14px 16px;width:100%;image-rendering:pixelated}
+.btn{background:var(--y);color:#1b1230;border:4px solid #1b1230;box-shadow:inset -4px -4px 0 #c79a12,inset 4px 4px 0 #fff3b0;padding:12px 18px;font-size:13px}
+.btn:active{transform:translateY(2px)}
+.btn.alt{background:#8fd3ff;box-shadow:inset -4px -4px 0 #4a8fc0,inset 4px 4px 0 #e6f7ff}
+.btn.ghost{background:#d9d2c3;box-shadow:inset -4px -4px 0 #9a9284,inset 4px 4px 0 #fff}
+/* título */
+.title{font-size:clamp(26px,6vw,52px);color:var(--y);text-align:center;line-height:1.25;text-shadow:4px 4px 0 var(--r),8px 8px 0 #000;margin:18px 0 0}
+.sub{color:#bfb3e8;text-align:center;font-size:24px;margin:0}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.badge{display:inline-block;background:#000;color:var(--y);padding:6px 10px;font-size:10px;border:2px solid var(--y)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;width:100%}
+.tema{background:var(--pur2);border:4px solid var(--ink);box-shadow:4px 4px 0 #000;color:var(--ink);padding:14px;text-align:left;font-size:22px}
+.tema b{display:block;font-family:"Press Start 2P";font-size:11px;color:var(--y);margin-bottom:6px;line-height:1.5}
+.tema small{color:#bfb3e8;font-size:19px}
+.tema:hover,.tema:focus{outline:4px solid var(--y)}
+.tema.done{border-color:var(--g)}
+/* HUD + jogo */
+.hud{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px;flex-wrap:wrap;font-size:10px}
+.hud .h{background:#000;border:2px solid var(--ink);padding:6px 8px;color:var(--ink)}
+.hearts{color:var(--r);font-size:16px;letter-spacing:2px}
+.stage{position:relative;width:100%;border:4px solid var(--ink);box-shadow:0 0 0 4px var(--edge),6px 6px 0 4px #000;background:#000;line-height:0}
+canvas#cv{width:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block;touch-action:none}
+.dialog{position:absolute;left:3%;right:3%;bottom:4%;background:#140e2a;border:4px solid var(--ink);box-shadow:0 0 0 3px #000;padding:10px 14px;line-height:1.15;font-size:clamp(19px,2.4vw,26px);display:none;min-height:22%}
+.dialog .who{font-family:"Press Start 2P";font-size:10px;color:var(--y);margin-bottom:6px;line-height:1.4}
+.dialog .nx{position:absolute;right:10px;bottom:6px;font-size:14px;color:var(--y)}
+.pad{display:none;width:100%;justify-content:space-between;align-items:center;margin-top:4px}
+.dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:2px}
+.dpad button{background:#2d2a3a;border:3px solid #000;color:#ddd;font-size:18px;border-radius:6px}
+.dpad button:active{background:#55516b}
+.abtn{width:76px;height:76px;border-radius:50%;background:var(--r);border:4px solid #000;color:#fff;font-family:"Press Start 2P";font-size:18px;box-shadow:inset -5px -5px 0 #9c1f1c}
+.abtn:active{transform:scale(.95)}
+.hint{font-size:20px;color:#bfb3e8;text-align:center}
+/* caso / pergunta */
+.file{background:#efe6cf;color:#2a2130;border:4px solid #000;box-shadow:6px 6px 0 #000;padding:14px 16px;width:100%;font-size:22px;line-height:1.2;position:relative}
+.file h3{font-family:"Press Start 2P";font-size:11px;margin:0 0 8px;color:#8a1d1b;line-height:1.5}
+.file .clue{background:#fff8e2;border-left:6px solid #c79a12;padding:4px 8px;margin:4px 0}
+.opts{display:flex;flex-direction:column;gap:8px;width:100%}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--pur2);color:var(--ink);border:4px solid var(--ink);box-shadow:4px 4px 0 #000;padding:8px 10px;font-size:clamp(20px,2.3vw,24px);line-height:1.1}
+.opt .L{flex:0 0 34px;height:34px;display:grid;place-items:center;background:var(--y);color:#1b1230;font-family:"Press Start 2P";font-size:13px;border:3px solid #000}
+.opt:hover:not(:disabled){outline:4px solid var(--y)}
+.opt.ok{background:#1f6e37;border-color:#b6ffc6}
+.opt.ok .L{background:var(--g)}
+.opt.bad{background:#7a1f1d;border-color:#ffb3b0}
+.opt.bad .L{background:var(--r);color:#fff}
+.opt.gone{opacity:.25}
+.opt:disabled{cursor:default}
+.res{width:100%}
+.stamp{font-family:"Press Start 2P";font-size:clamp(18px,4vw,30px);text-align:center;padding:12px;border:6px solid;transform:rotate(-4deg);margin:6px auto;width:max-content;max-width:100%;animation:st .4s ease-out}
+@keyframes st{from{transform:scale(2.4) rotate(-4deg);opacity:0}to{transform:scale(1) rotate(-4deg);opacity:1}}
+.stamp.ok{color:var(--g);border-color:var(--g)}.stamp.bad{color:var(--r);border-color:var(--r)}
+.ex li{margin:6px 0;list-style:none}
+.ex{padding:0;margin:8px 0 0}
+.ex b.c{color:#9dffb3}.ex b.w{color:#ffb3b0}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.big{font-family:"Press Start 2P";font-size:clamp(22px,5vw,40px);color:var(--y);text-align:center;text-shadow:3px 3px 0 #000}
+table{width:100%;border-collapse:collapse;font-size:21px}
+td,th{padding:4px 6px;border-bottom:2px dashed #5b4a92;text-align:left}
+th{font-family:"Press Start 2P";font-size:9px;color:var(--y)}
+.top{display:flex;justify-content:space-between;width:100%;gap:8px;align-items:center}
+.tiny{font-size:9px}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#000;border:3px solid var(--y);padding:8px 12px;font-size:20px;z-index:9;display:none}
+@media (max-width:760px),(pointer:coarse){.pad{display:flex}#kbHint{display:none}.stage{line-height:1.15}.dialog{position:static;min-height:0;border-width:0;border-top:4px solid var(--ink);box-shadow:none;font-size:22px}}
+@media (max-width:520px){html,body{font-size:20px}.scr{padding:8px 8px 18px;gap:10px}.win{padding:10px}.btn{font-size:11px;padding:10px 12px}}
+.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;width:100%}
+.fase{background:var(--pur2);border:4px solid var(--ink);box-shadow:4px 4px 0 #000;color:var(--ink);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:18px;min-height:110px;justify-content:center}
+.fase span{font-size:18px;color:var(--y)}
+.fase small{font-size:17px;line-height:1;text-align:center}
+.fase i{font-style:normal;font-size:16px;min-height:18px}
+.fase.won{border-color:var(--g)}
+.fase.lock{opacity:.45;cursor:not-allowed}
+.fase:not(.lock):hover{outline:4px solid var(--y)}
+
+/* ===== MODO CELULAR ===== */
+
+/* ===== VERSÃO CELULAR (console portátil) ===== */
+body.mob,body.mob{overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body.mob{background:#1b1430}
+body.mob #sGame.scr{max-width:520px;padding:6px 6px 10px;gap:6px;min-height:100%;background:linear-gradient(180deg,#5b4bb0,#3d2d6e);border-radius:0 0 26px 26px}
+body.mob #sGame .hud{font-size:8px;gap:4px;justify-content:center}
+body.mob #sGame .hud .h{padding:4px 6px}
+body.mob #sGame .stage{border-width:6px;border-color:#111;box-shadow:inset 0 0 0 2px #888,0 4px 0 #000;border-radius:8px 8px 22px 8px;background:#111;line-height:1.15}
+body.mob #sGame .dialog{position:static !important;display:none;min-height:0;border:0;border-top:4px solid var(--ink);box-shadow:none;font-size:22px;padding:8px 10px}
+body.mob .pad{display:flex !important;justify-content:space-between;align-items:center;padding:10px 6px 4px;margin-top:6px}
+body.mob .dpad{grid-template-columns:62px 62px 62px !important;grid-template-rows:62px 62px 62px !important;gap:0 !important}
+body.mob .dpad button{background:#222 !important;border:3px solid #000 !important;border-radius:4px !important;color:#bbb !important;font-size:22px !important;box-shadow:inset -3px -3px 0 #111,inset 3px 3px 0 #444}
+body.mob .dpad button:active{background:#444 !important}
+body.mob .dpad span:nth-child(5){background:#222;border:3px solid #000}
+body.mob .ab{display:flex;gap:14px;align-items:flex-end;transform:rotate(-20deg)}
+body.mob .ab .abtn{width:70px;height:70px}
+body.mob .ab .bbtn{width:62px;height:62px;border-radius:50%;background:#8e2b6d;border:4px solid #000;color:#fff;font-family:"Press Start 2P";font-size:15px;box-shadow:inset -5px -5px 0 #5d1a47;margin-bottom:22px}
+body.mob .ab small{display:block;text-align:center;font-family:"Press Start 2P";font-size:8px;color:#ddd;transform:rotate(0)}
+body.mob .pad .hint{display:none}
+body.mob .menu{display:flex;justify-content:center;gap:30px;margin-top:4px}
+body.mob .menu button{background:#2a2050;border:2px solid #000;border-radius:12px;color:#ddd;font-family:"Press Start 2P";font-size:8px;padding:6px 12px;transform:rotate(-20deg)}
+body.mob #kbHint{display:none !important}
+body.mob .legend{font-size:18px;color:#d9d2ff;text-align:center}
+
+/* ===== CELULAR DEITADO (paisagem) ===== */
+@media (orientation:landscape) and (max-height:560px){
+ body.mob,body.mob{font-size:19px}
+ body.mob #sGame.scr{max-width:none;width:100%;height:100dvh;min-height:0;padding:4px 10px;border-radius:0;display:none;
+  grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"hud hud hud" "dpad stage ab" "leg menu leg2";align-items:center;justify-items:center;gap:2px 10px}
+ body.mob #sGame.scr.on{display:grid}
+ body.mob #sGame .hud{grid-area:hud}
+ body.mob #sGame .stage{grid-area:stage;height:calc(100dvh - 80px);width:auto;aspect-ratio:20/11;max-width:calc(100vw - 340px);position:relative;line-height:1.1}
+ body.mob #sGame canvas#cv{width:100%;height:100%}
+ body.mob #sGame .dialog{position:absolute !important;left:2%;right:2%;bottom:3%;border:3px solid var(--ink) !important;font-size:18px !important;padding:6px 8px !important;max-height:60%;overflow:auto}
+ body.mob .pad{display:contents !important}
+ body.mob .dpad{grid-area:dpad}
+ body.mob .ab{grid-area:ab}
+ body.mob .menu{grid-area:menu;margin:0}
+ body.mob .legend{display:none}
+ body.mob .dpad{grid-template-columns:54px 54px 54px !important;grid-template-rows:54px 54px 54px !important}
+ body.mob .ab .abtn{width:64px;height:64px}body.mob .ab .bbtn{width:56px;height:56px}
+ body.mob .scr{padding:6px 10px 12px;gap:8px}
+ body.mob .title{font-size:30px;margin:4px 0 0}
+ body.mob #logo{display:none}
+}
+
+/* ===== MODO PC ===== */
+
+/* ===== VERSÃO PC · TELA INTEIRA ===== */
+body.pc,body.pc{overflow:hidden}
+body.pc #app{height:100vh}
+body.pc .pad,body.pc .pad *{display:none !important}
+body.pc #kbHint{display:block !important;font-size:22px}
+body.pc #sGame.scr{max-width:none;width:100vw;height:100vh;padding:8px 14px;gap:6px;justify-content:flex-start}
+body.pc #sGame .hud{max-width:none;font-size:11px;justify-content:center;gap:12px}
+body.pc #sGame .hud .h{padding:7px 10px}
+body.pc #sGame .stage{height:calc(100vh - 92px);width:auto;aspect-ratio:20/11;max-width:calc(100vw - 28px);position:relative;line-height:1.15}
+body.pc #sGame canvas#cv{width:100%;height:100%}
+body.pc #sGame .dialog{position:absolute !important;left:3%;right:3%;bottom:4%;font-size:clamp(22px,2.2vw,34px) !important;min-height:12%;display:none}
+body.pc #sGame .dialog .who{font-size:12px}
+body.pc .scr{max-width:1200px}
+body.pc #sQ .file,body.pc #sQ .opt{font-size:clamp(22px,1.7vw,28px)}
+body.pc #app{overflow:auto}
+body.pc .fsb{position:fixed;right:12px;top:10px;z-index:8;font-size:9px;padding:8px 10px}
+body.pc #sGame~.fsb,body.pc:has(#sGame.on) .fsb,body.pc:has(#sQ.on) .fsb{display:none}
+
+body:not(.mob) .ab,body:not(.mob) .menu,body:not(.mob) .legend{display:none}
+body:not(.pc) .fsb,body:not(.pc) #hFs{display:none !important}
+.modo{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:560px}
+.modo button{font-size:12px;padding:16px 10px}
+.modo button.on{outline:4px solid var(--g)}
+
+.sabia-btn{border-color:var(--y)!important}
+.curio{max-width:720px;width:100%;background:#0d0a1c;border:4px solid var(--y);box-shadow:0 0 0 4px #000,8px 8px 0 #000;padding:18px;text-align:left}
+.curio .tag{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--y);margin-bottom:10px}
+.curio .per{font-size:26px;line-height:1.2}
+.curio .exp{margin-top:14px;padding-top:12px;border-top:2px dashed #555;font-size:22px;line-height:1.25}
+.curio .prova{margin-top:10px;background:#1d3b1d;border-left:5px solid var(--g);padding:8px 10px;font-size:21px}
+.curio .ok{color:var(--g);font-family:"Press Start 2P",monospace;font-size:11px}
+.curio .no{color:#ff9d5c;font-family:"Press Start 2P",monospace;font-size:11px}
+body.mob .curio .per{font-size:22px}body.mob .curio .exp,body.mob .curio .prova{font-size:19px}
+
+@media (orientation:portrait){body.mob #voltarG{top:auto;bottom:8px}}
+#voltarG{position:fixed;left:6px;top:6px;z-index:60;font-family:"Press Start 2P",monospace;font-size:9px;background:#2a2050;color:#fff;border:3px solid #fff;box-shadow:3px 3px 0 #000;padding:7px 9px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+<!-- TÍTULO -->
+<section id="sTitle" class="scr on">
+ <h1 class="title px">DETETIVE<br>DEV</h1>
+ <p class="sub">Um termo de programação sumiu! Junte as 3 pistas ❗ e conte ao Tech Lead de que termo ele está falando.</p>
+ <canvas id="logo" width="96" height="48" style="width:288px;image-rendering:pixelated"></canvas>
+ <div class="win" style="max-width:560px;text-align:center">
+  <div class="px tiny" style="margin-bottom:8px;color:var(--y)">NOME DO DEV</div>
+  <input id="nome" maxlength="14" placeholder="seu nome" style="width:100%;font:inherit;font-size:26px;text-align:center;background:#000;color:var(--ink);border:3px solid var(--ink);padding:6px">
+ </div>
+ <div class="px tiny" style="color:var(--y)">ONDE VOCÊ VAI JOGAR?</div>
+ <div class="modo"><button class="btn alt px" id="mPc">🖥️ PC</button><button class="btn alt px" id="mMob">📱 CELULAR</button></div>
+ <button class="btn px blink" id="startBtn">▶ PRESS START</button>
+ <button class="btn alt px" id="sabiaBtn2">💡 VOCÊ SABIA?</button>
+ <div class="row"><button class="btn ghost px" id="howBtn">COMO JOGAR</button><button class="btn ghost px" id="recBtn">RECORDES</button><button class="btn ghost px" id="sndBtn">SOM: ON</button></div>
+ <div class="sub" id="recLine" style="font-size:20px"></div>
+ <a href="index.html" class="btn ghost px" style="text-decoration:none">🎮 OUTROS JOGOS</a>
+</section>
+<!-- TEMA -->
+<section id="sTema" class="scr">
+ <div class="big">ESCOLHA O TEMA</div>
+ <p class="sub">Cada fase tem 5 termos misteriosos · 3 pistas ❗ por termo · 3 vidas ❤️ · 1 lupa 🔍 por fase</p>
+ <button class="btn px sabia-btn" id="sabiaBtn">💡 VOCÊ SABIA? (curiosidades)</button>
+ <div class="grid" id="temas"></div>
+ <button class="btn ghost px" onclick="go('sTitle')">◀ VOLTAR</button>
+</section>
+<!-- INTRO DO CASO -->
+<section id="sIntro" class="scr">
+ <div class="badge px" id="inNum"></div>
+ <div class="big" id="inTit"></div>
+ <div class="win" style="text-align:center"><div id="inTxt" style="font-size:26px"></div></div>
+ <button class="btn px blink" id="inGo">▶ INVESTIGAR</button>
+</section>
+<!-- JOGO -->
+<section id="sGame" class="scr">
+ <div class="hud px">
+  <span class="h" id="hCase"></span><span class="h hearts" id="hLife"></span><span class="h" id="hClue"></span><span class="h" id="hPts"></span><span class="h" id="hLupa"></span>
+  <button class="h" id="hMute" style="font:inherit">♪</button><button class="h" id="hFs" style="font:inherit">⛶ TELA CHEIA</button>
+ </div>
+ <div class="stage"><canvas id="cv" width="320" height="176"></canvas>
+  <div class="dialog" id="dlg"><div class="who" id="dWho"></div><div id="dTxt"></div><div class="nx blink">▼</div></div>
+ </div>
+ <div class="pad">
+  <div class="dpad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><span></span><button data-k="right">▶</button><span></span><button data-k="down">▼</button><span></span></div>
+  <div class="hint"></div>
+  <div class="ab"><div><button class="bbtn" id="bBtn">B</button><small>STATUS</small></div><div><button class="abtn" id="aBtn">A</button><small>AÇÃO</small></div></div>
+ </div>
+ <div class="menu"><button id="selBtn">SOM</button><button id="stBtn">SAIR</button></div>
+ <div class="legend">Direcional: andar · A: abrir pista / falar · B: ver status</div>
+ <div class="hint" id="kbHint">Setas/WASD: andar · ESPAÇO/ENTER: abrir pista e falar · P: status · F: tela cheia · M: som · clique no mapa para andar</div>
+</section>
+<!-- PERGUNTA -->
+<section id="sQ" class="scr">
+ <div class="top"><span class="badge px" id="qNum"></span><span class="hearts px" id="qLife"></span></div>
+ <div class="file"><h3 id="qTit"></h3><div id="qClues"></div><div style="margin-top:10px" id="qText"></div></div>
+ <div class="opts" id="qOpts"></div>
+ <div class="row"><button class="btn alt px" id="lupaBtn">🔍 USAR LUPA</button><button class="btn ghost px" id="desBtn">🏳️ DESISTIR</button></div>
+ <div class="res" id="qRes"></div>
+</section>
+<!-- FIM -->
+<section id="sEnd" class="scr"></section>
+</div>
+<div id="toast"></div>
+<button id="voltarG">◀ VOLTAR</button>
+<button class="btn ghost px fsb" id="fsBtn">⛶ TELA CHEIA (F)</button>
+<script src="dados.js"></script>
+<script>
+/* Banco de dados: dados.js (Estudos DEV) */
+const TXT={};
+
+
+</script>
+<script>
+/* ============================================================
+   DETETIVE DEV · motor do jogo
+   ============================================================ */
+const $=s=>document.querySelector(s);
+const st={get(k,d){try{const v=localStorage.getItem("detDEV:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("detDEV:"+k,JSON.stringify(v))}catch(e){}}};
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const L="ABCDE",N_CASOS=8,VIDAS=3;
+function go(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));$("#app").scrollTop=0}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2500)}
+
+/* ---------------- SOM CHIPTUNE ---------------- */
+const SND={on:st.get("snd",true),ctx:null,mus:null};
+function ac(){if(!SND.ctx){try{SND.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(SND.ctx&&SND.ctx.state==="suspended")SND.ctx.resume();return SND.ctx}
+function beep(f,d,{t="square",v=.08,at=0,sl=0}={}){const c=ac();if(!c||!SND.on||!f)return;const s=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.setValueAtTime(f,s);if(sl)o.frequency.linearRampToValueAtTime(sl,s+d);g.gain.setValueAtTime(v,s);g.gain.setValueAtTime(v,s+d*.7);g.gain.linearRampToValueAtTime(0,s+d);o.connect(g).connect(c.destination);o.start(s);o.stop(s+d+.02)}
+const NOTE=n=>440*Math.pow(2,(n-69)/12);
+function seq(notes,step=.12,o={}){notes.forEach((n,i)=>{if(n)beep(NOTE(n),step*.9,{...o,at:i*step})})}
+const SFX={
+ step(){beep(180,.03,{t:"triangle",v:.05})},
+ text(){beep(900+rnd(200),.02,{v:.03})},
+ clue(){seq([76,79,84,88],.07,{v:.07})},
+ open(){seq([60,67,72],.08,{v:.06})},
+ ok(){seq([72,76,79,84,0,79,84],.1,{v:.08});beep(NOTE(48),.6,{t:"triangle",v:.1,at:.1})},
+ bad(){seq([55,54,53,52],.16,{t:"sawtooth",v:.06})},
+ stamp(){beep(90,.25,{t:"triangle",v:.25,sl:40})},
+ lupa(){seq([84,91,96],.06,{v:.06})},
+ win(){seq([72,72,72,76,79,0,76,79,84,84,84],.13,{v:.08});seq([48,0,55,0,60,0,55,0,60],.26,{t:"triangle",v:.09})},
+ over(){seq([67,66,65,64,0,60],.22,{t:"triangle",v:.1})},
+ sel(){beep(660,.05,{v:.05})}
+};
+/* trilha de fundo em loop (curtinha, investigativa) */
+const THEME=[57,0,60,0,64,0,62,60, 57,0,60,0,64,67,64,0, 55,0,59,0,62,0,60,59, 57,0,0,0,0,0,0,0];
+const BASS =[33,0,0,0,33,0,0,0, 33,0,0,0,36,0,0,0, 31,0,0,0,31,0,0,0, 33,0,0,0,28,0,0,0];
+function musicStart(){musicStop();if(!SND.on)return;let i=0;SND.mus=setInterval(()=>{if(!SND.on)return;const a=THEME[i%32],b=BASS[i%32];if(a)beep(NOTE(a),.16,{v:.025});if(b)beep(NOTE(b+12),.22,{t:"triangle",v:.06});i++},180)}
+function musicStop(){if(SND.mus){clearInterval(SND.mus);SND.mus=null}}
+function setSnd(v){SND.on=v;st.set("snd",v);$("#sndBtn").textContent="SOM: "+(v?"ON":"OFF");$("#hMute").textContent=v?"♪":"×";if(!v)musicStop()}
+
+/* ---------------- SPRITES (pixel art original) ---------------- */
+const PAL={k:"#120c1e",s:"#f2c39b",S:"#c98f68",h:"#3a2414",c:"#1f2d5a",C:"#2f47a8",v:"#1a1a1a",y:"#ffd447",w:"#ffffff",p:"#2a3a6e",b:"#5a3a22",r:"#e8433f",g:"#7b7b8c",G:"#3b3b48",t:"#8b5a2b",e:"#3a2414"};
+PAL.o="#2f9e5a";
+const AGENT=[ // dev: cabelo, fone de ouvido e moletom verde
+"................",
+".....kkkkkk.....",
+"....khhhhhhk....",
+"...kghhhhhhgk...",
+"...kgssssssgk...",
+"...kgskssksgk...",
+"....kssssssk....",
+"....kssSssk.....",
+"...kooooooook...",
+"..koooowwooook..",
+"..ksoooooooosk..",
+"..ksoooooooosk..",
+"...kppppppppk...",
+"...kppk..kppk...",
+"...kppk..kppk...",
+"...kkkk..kkkk..."];
+const AGENT2=AGENT.slice(0,13).concat(["...kppk..kppk...","..kkppk...kpk...","..kkkk....kkk..."]);
+const BOSS=[ // Tech Lead: terno, gravata, óculos
+"................",
+".....kkkkkk.....",
+"....khhhhhhk....",
+"....khssssshk...",
+"....kkkkskkkk...",
+"....kssssssk....",
+"....kssssssk....",
+".....ksssSk.....",
+"...kggkwrkggk...",
+"..kggggwrwggggk.",
+"..ksgggwrwgggsk.",
+"..ksgggwwwgggsk.",
+"...kGGGGGGGGk...",
+"...kGGk..kGGk...",
+"...kGGk..kGGk...",
+"...kkkk..kkkk..."];
+function drawSprite(x,mat,ox,oy,flip=false,sc=1){for(let r=0;r<16;r++)for(let c=0;c<16;c++){const ch=mat[r][flip?15-c:c];if(ch==="."||!PAL[ch])continue;x.fillStyle=PAL[ch];x.fillRect(ox+c*sc,oy+r*sc,sc,sc)}}
+
+/* ---------------- CENÁRIOS ---------------- */
+// legenda: X rack de servidor · # parede  . chão  S prateleira  C balcão  T mesa  B cama  D mesa com PC  K grade  R rua  l faixa  V carro  P planta  Q banco/assento  Z cofre  b quadro  _ calçada  G grama  F sofá  A armário
+const MAPS={
+ escritorio:["####################","#b.......b.......AA#","#..................#","#.DD.DD....DD.DD...#","#..................#","#.DD.DD....DD.DD...#","#..................#","#.DD.DD....DD.DD..P#","#..................#","#P.......Q.Q......F#","########....########"],
+ servidores:["####################","#XXXX.XXXX.XXXX.XXX#","#..................#","#XXXX.XXXX.XXXX.XXX#","#..................#","#XXXX.XXXX.XXXX....#","#..................#","#.....D......D.....#","#..................#","#A................A#","########....########"],
+ homeoffice:["####################","#FFF....#....BB....#","#.......#....BB..A.#","#..DD...#..........#","#..TT...###.####...#","#..................#","#P.....A....FFF....#","#..........D.......#","#####.#####........#","#.........#....P...#","#########...########"],
+ reuniao:["####################","#bbbbbbbb.........A#","#..................#","#...QQQQQQQQQQ.....#","#...TTTTTTTTTT.....#","#...TTTTTTTTTT.....#","#...QQQQQQQQQQ.....#","#..................#","#P................P#","#..................#","########....########"],
+ cafe:["####################","#CCCCCC.....SSSSSS.#","#..................#","#.T.T..FFF...T.T...#","#..................#","#.D.D...P....D.D...#","#..................#","#.T.T........T.T...#","#..................#","#P................P#","########....########"]
+};
+const WALK=new Set([".","R","l","_","G"]);
+const COL={".":["#c9b892","#bba982"],"#":["#4a3f6b","#3b3157"],R:["#4a4a52","#43434a"],l:["#4a4a52","#f2f2f2"],_:["#a7a39b","#9a968e"],G:["#4f9a45","#468c3d"]};
+const FLOOR_THEME={escritorio:["#b9c2cc","#aeb7c1"],servidores:["#5b6270","#535a67"],homeoffice:["#a8743f","#9b6a38"],reuniao:["#d9d0bc","#cfc6b1"],cafe:["#c7a46b","#bb9960"]};
+function drawTile(x,ch,cx,cy,cena){const X=cx*16,Y=cy*16;
+ let base=COL[ch]||COL["."];if(ch==="."&&FLOOR_THEME[cena])base=FLOOR_THEME[cena];
+ const chk=(cx+cy)%2;
+ if(WALK.has(ch)){x.fillStyle=base[chk];x.fillRect(X,Y,16,16);
+  if(ch==="l"){x.fillStyle="#4a4a52";x.fillRect(X,Y,16,16);x.fillStyle="#f2f2f2";x.fillRect(X+2,Y+7,12,2)}
+  if(ch==="G"&&(cx*7+cy*3)%5===0){x.fillStyle="#6cc35e";x.fillRect(X+4,Y+5,2,3);x.fillRect(X+10,Y+9,2,3)}
+  if(ch==="."){x.fillStyle="rgba(0,0,0,.06)";x.fillRect(X,Y+15,16,1);x.fillRect(X+15,Y,1,16)}
+  return}
+ // chão por baixo
+ const fl=FLOOR_THEME[cena]||(cena==="rua"||cena==="estrada"?COL._:COL["."]);x.fillStyle=fl[chk];x.fillRect(X,Y,16,16);
+ const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(X+a,Y+b,w,h)};
+ switch(ch){
+  case"#":R("#4a3f6b",0,0,16,16);R("#5d5185",0,0,16,3);R("#3b3157",0,13,16,3);R("#3b3157",7,3,1,10);break;
+  case"S":R("#7a4d26",1,1,14,14);R("#5c3a1c",1,7,14,2);R(["#e8433f","#4fd16b","#ffd447","#3b6fe0"][(cx+cy)%4],3,3,4,4);R(["#3b6fe0","#ffd447","#e8433f","#4fd16b"][(cx)%4],9,3,4,4);R("#f2f2f2",4,10,8,3);break;
+  case"C":R("#8a5a2e",0,3,16,12);R("#a8743f",0,2,16,3);R("#2b2b2b",4,0,6,3);break;
+  case"T":R("#8b5a2b",1,3,14,10);R("#a8743f",1,3,14,3);R("#5c3a1c",2,13,2,3);R("#5c3a1c",12,13,2,3);break;
+  case"D":R("#8b5a2b",0,6,16,8);R("#a8743f",0,6,16,2);R("#222",4,0,8,6);R("#4fd1ff",5,1,6,4);break;
+  case"B":R("#e8e2d6",0,0,16,16);R("#3b6fe0",0,5,16,11);R("#ffffff",3,1,10,4);break;
+  case"F":R("#8e2f3a",0,4,16,11);R("#b3404d",0,4,16,4);break;
+  case"A":R("#6b6f7a",1,0,14,16);R("#8a8f9b",2,1,5,14);R("#8a8f9b",9,1,5,14);R("#333",6,7,1,2);R("#333",9,7,1,2);break;
+  case"K":R("#2b2b33",0,0,16,16);for(let i=1;i<16;i+=4)R("#9aa0aa",i,0,2,16);R("#9aa0aa",0,7,16,2);break;
+  case"V":R("#4a4a52",0,0,16,16);R(cx%2?"#e8433f":"#3b6fe0",0,3,16,10);R("#bfe6ff",3,4,10,3);R("#111",1,12,4,3);R("#111",11,12,4,3);break;
+  case"P":R("#2f6e2a",2,2,12,9);R("#4fa845",4,1,8,6);R("#6b4426",7,10,2,6);break;
+  case"Q":R("#3b6fe0",2,2,12,11);R("#2c56b3",2,10,12,3);break;
+  case"Z":R("#7c838f",0,0,16,16);R("#5b616b",2,2,12,12);R("#ffd447",6,6,4,4);break;
+  case"b":R("#1f4d2e",0,1,16,11);R("#8b5a2b",0,12,16,2);R("#e6e6e6",3,4,6,1);R("#e6e6e6",3,7,9,1);break;
+  case"X":{const tk=typeof tick!=="undefined"?tick:0;R("#1b1e26",0,0,16,16);R("#2c313d",1,1,14,14);for(let i=2;i<14;i+=3){R("#14161c",2,i,12,2);R(((cx*5+cy*3+i+Math.floor(tk/18))%4)?"#4fd16b":"#1f4a2c",11,i,1,1);R(((cx+cy+i+Math.floor(tk/31))%7)?"#3a1c1c":"#e8433f",9,i,1,1)}break}
+  default:R("#555",0,0,16,16)}
+}
+
+/* ---------------- PROFESSORA (sala de aula de Português) ---------------- */
+const TEACHER=[
+"................",
+".....kkkkkk.....",
+"....khhhhhhk....",
+"...khhssssshk...",
+"...khskssksh....",
+"...khssssssk....",
+"....kssrrssk....",
+".....ksssSk.....",
+"...kmmkwwkmmk...",
+"..kmmmmwwmmmmk..",
+"..ksmmmmmmmmsk..",
+"..ksmmmmmmmmsk..",
+"...kmmmmmmmmk...",
+"....kssk.kssk...",
+"....kssk.kssk...",
+"....kkkk.kkkk..."];
+PAL.m="#c2459a";
+
+/* ---------------- TEMAS E FASES ---------------- */
+const CENAS_T={cod:["escritorio","homeoffice","cafe"],logica:["homeoffice","escritorio","reuniao"],partes:["servidores","escritorio","cafe"],git:["escritorio","reuniao","homeoffice"],nuvem:["servidores","cafe","escritorio"],apps:["cafe","homeoffice","escritorio"],manut:["servidores","escritorio","homeoffice"],seg:["servidores","reuniao","escritorio"],projeto:["reuniao","cafe","escritorio"]};
+const TEMAS=Object.fromEntries(Object.entries(TEMAS_INFO).map(([k,v])=>[k,{...v,cenas:CENAS_T[k]||["escritorio"]}]));
+const LOCAL={escritorio:"Escritório Dev",servidores:"Sala de Servidores",homeoffice:"Home Office",reuniao:"Sala de Reunião",cafe:"Café Coworking"};
+Q.forEach((q,i)=>q.id=i);
+function seeded(seed){let h=seed;return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return((h>>>0)%100000)/100000}}
+/* monta as fases de cada tema: 5 questões por fase, da mais fácil para a mais difícil */
+const FASES={};
+(function montar(){
+ for(const d in TEMAS){
+  const r=seeded(1234+d.length*97+d.charCodeAt(0));
+  let qs=Q.filter(q=>q.d===d&&q.src==="caso");
+  const fases=[];
+  if(d==="port"){
+   // fases com texto: as 5 questões do mesmo texto juntas
+   const textos=[...new Set(qs.filter(q=>q.tx).map(q=>q.tx))];
+   const txFases=textos.map(t=>({tx:t,qs:qs.filter(q=>q.tx===t).sort((a,b)=>a.lv-b.lv)}));
+   const resto=qs.filter(q=>!q.tx).map(q=>({q,k:q.lv+r()*.9})).sort((a,b)=>a.k-b.k).map(x=>x.q);
+   const gram=[];for(let i=0;i+5<=resto.length;i+=5)gram.push({qs:resto.slice(i,i+5)});
+   // intercala: 2 de gramática, 1 de texto
+   let ti=0;gram.forEach((g,i)=>{fases.push(g);if(i%2===1&&ti<txFases.length)fases.push(txFases[ti++])});
+   while(ti<txFases.length)fases.push(txFases[ti++]);
+  }else{
+   const ord=qs.map(q=>({q,k:q.lv+r()*.9})).sort((a,b)=>a.k-b.k).map(x=>x.q);
+   for(let i=0;i<ord.length;i+=5){const g=ord.slice(i,i+5);if(g.length===5)fases.push({qs:g});else fases[fases.length-1].qs.push(...g)}
+  }
+  fases.forEach((f,i)=>{f.n=i+1;f.d=d;const cs=TEMAS[d].cenas;f.cena=f.qs[0].cena&&f.qs[0].src==="caso"?f.qs[0].cena:cs[i%cs.length];f.nome=f.tx?"Leitura: "+TXT[f.tx].match(/Texto \d/)[0]:LOCAL[f.cena]});
+  FASES[d]=fases;
+ }
+})();
+const totalFases=()=>Object.values(FASES).reduce((s,f)=>s+f.length,0);
+
+/* ---------------- ESTADO ---------------- */
+const NQ=()=>G.qs.length||5;
+const G={nome:"",tema:null,fase:null,faseIdx:0,qs:[],ord:0,vidas:3,pts:0,lupa:1,res:[],misto:false,mistoN:0,mistoPts:0,
+ map:null,px:0,py:0,dir:1,frame:0,clues:[],boss:null,got:0,busy:false,path:[],cur:null,pend:null};
+const prog=()=>st.get("prog",{});           // {tema:{n:estrelas}}
+const unlocked=(d,n)=>n===1||((prog()[d]||{})[n-1]>0);
+
+/* ---------------- TÍTULO ---------------- */
+(function logo(){const c=$("#logo").getContext("2d");c.imageSmoothingEnabled=false;drawSprite(c,AGENT,10,14,false,2);drawSprite(c,BOSS,54,14,true,2);c.fillStyle="#ffd447";c.fillRect(44,20,4,10);c.fillRect(44,34,4,4)})();
+function renderTitle(){let sh="";try{sh=JSON.parse(localStorage.getItem("estudosDEV:nome")||"null")||""}catch(e){}$("#nome").value=sh||st.get("nome","");const p=prog();let est=0,feitas=0;for(const d in p)for(const n in p[d]){est+=p[d][n];if(p[d][n]>0)feitas++}
+ $("#recLine").textContent=`${Q.filter(q=>q.src==="caso").length} termos · ${totalFases()} fases · Você já concluiu ${feitas} fase(s) e tem ${est} ⭐`;setSnd(SND.on)}
+$("#startBtn").onclick=()=>{ac();SFX.open();G.nome=($("#nome").value||"").trim()||"Dev";st.set("nome",G.nome);try{localStorage.setItem("estudosDEV:nome",JSON.stringify(G.nome))}catch(e){}renderTemas();go("sTema")};
+$("#sndBtn").onclick=()=>{setSnd(!SND.on);if(SND.on)SFX.sel()};
+$("#hMute").onclick=()=>{setSnd(!SND.on);if(SND.on)musicStart()};
+$("#howBtn").onclick=()=>{go("sEnd");$("#sEnd").innerHTML=`<div class="big">COMO JOGAR</div><div class="win" style="font-size:23px;line-height:1.25">
+1. Escolha o tema. Cada tema tem várias <b style="color:var(--y)">fases</b>, da mais fácil para a mais difícil. Vencer uma fase libera a próxima.<br>
+2. Cada fase tem <b style="color:var(--y)">5 termos misteriosos</b>. Para cada um há <b>3 pistas ❗</b> no mapa: uma dica, o que ele é e onde ele aparece nos seus sistemas.<br>
+3. Encoste na pista e aperte <b>A</b>. Com as 3 pistas, vá falar com o <b>Tech Lead</b>: ele pergunta de que termo se trata (responda clicando na alternativa).<br>
+4. Nas pistas, o nome do termo aparece escondido assim: ▒▒▒.<br>
+5. Errou: perde 1 ❤️ e vê a resposta certa com a explicação de cada alternativa. Com 0 ❤️ a fase é perdida (dá para tentar de novo).<br>
+6. ⭐⭐⭐ = 5 acertos · ⭐⭐ = 4 · ⭐ = 3 ou menos.<br>
+7. 🔍 Lupa: elimina 2 alternativas erradas (1 por fase).<br>
+8. <b>Modo Misto</b>: fases sorteadas de todos os temas, sem fim, até acabarem as vidas.</div><button class="btn px" onclick="go('sTitle')">◀ VOLTAR</button>`};
+$("#recBtn").onclick=()=>{const p=prog();go("sEnd");
+ $("#sEnd").innerHTML=`<div class="big">PROGRESSO</div><div class="win"><table><tr><th>TEMA</th><th>FASES</th><th>ESTRELAS</th></tr>${Object.entries(TEMAS).map(([d,t])=>{const x=p[d]||{};const f=Object.values(x).filter(v=>v>0).length;const e=Object.values(x).reduce((a,b)=>a+b,0);return `<tr><td>${t.ic} ${t.nome}</td><td>${f}/${FASES[d].length}</td><td>${e}/${FASES[d].length*3} ⭐</td></tr>`}).join("")}</table></div>
+ <div class="win" style="text-align:center">🎲 Recorde do Modo Misto: <b style="color:var(--y)">${st.get("mistoRec",0)}</b> fases seguidas</div>
+ <div class="row"><button class="btn px" onclick="go('sTitle')">◀ VOLTAR</button><button class="btn ghost px" id="zerar">ZERAR PROGRESSO</button></div>`;
+ $("#zerar").onclick=function(){if(!this.dataset.a){this.dataset.a=1;this.textContent="CLIQUE DE NOVO";return}st.set("prog",{});st.set("mistoRec",0);renderTitle();go("sTitle")}};
+
+/* ---------------- MATÉRIAS ---------------- */
+function renderTemas(){const p=prog();
+ $("#temas").innerHTML=Object.entries(TEMAS).map(([d,t])=>{const x=p[d]||{};const f=Object.values(x).filter(v=>v>0).length;
+  return `<button class="tema ${f===FASES[d].length?"done":""}" data-t="${d}"><b>${t.ic} ${t.nome.toUpperCase()}</b>${FASES[d].length} fases · ${Q.filter(q=>q.d===d&&q.src==="caso").length} termos<br><small>Concluídas: ${f}/${FASES[d].length}</small></button>`}).join("")+
+  `<button class="tema" data-t="misto"><b>🎲 MISTO (ARCADE)</b>Fases sorteadas de todos os temas<br><small>Recorde: ${st.get("mistoRec",0)} fases</small></button>`}
+$("#temas").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;SFX.sel();if(b.dataset.t==="misto"){startMisto();return}G.tema=b.dataset.t;renderMapa()};
+/* mapa de fases (estilo mundo de videogame) */
+function renderMapa(){const d=G.tema,t=TEMAS[d],p=prog()[d]||{};
+ $("#sEnd").innerHTML=`<div class="big">${t.ic} ${t.nome.toUpperCase()}</div><p class="sub">Escolha a fase. Vencer uma fase libera a próxima.</p>
+ <div class="mapa">${FASES[d].map(f=>{const ok=unlocked(d,f.n),s=p[f.n]||0;return `<button class="fase ${ok?"":"lock"} ${s?"won":""}" data-n="${f.n}" ${ok?"":"disabled"}><span class="px">${ok?f.n:"🔒"}</span><small>${ok?f.nome:"bloqueada"}</small><i>${s?"⭐".repeat(s):ok?"·":""}</i></button>`}).join("")}</div>
+ <div class="row"><button class="btn ghost px" onclick="renderTemas();go('sTema')">◀ TEMAS</button></div>`;
+ go("sEnd");
+ document.querySelectorAll(".fase").forEach(b=>b.onclick=()=>{SFX.sel();startFase(G.tema,+b.dataset.n)});
+}
+
+/* ---------------- FASE ---------------- */
+function prepQ(q){const ord=shuf([0,1,2,3,4]);return {...q,o:ord.map(k=>q.o[k]),e:q.e?ord.map(k=>q.e[k]):null,c:ord.indexOf(q.c)}}
+function startFase(d,n,mistoFase){
+ const f=mistoFase||FASES[d][n-1];G.fase=f;G.misto=!!mistoFase;
+ G.qs=f.qs.map(prepQ);G.ord=0;G.vidas=3;G.lupa=1;G.res=[];G.pts=0;
+ $("#inNum").textContent=G.misto?`🎲 MISTO · FASE ${G.mistoN+1}`:`${TEMAS[d].ic} ${TEMAS[d].nome.toUpperCase()} · FASE ${n}/${FASES[d].length}`;
+ $("#inTit").textContent=f.nome.toUpperCase();
+ const prof=f.cena==="escola";
+ $("#inTxt").innerHTML=`${G.nome}, ${prof?"hoje a aula é na sala de aula!":"chegou um chamado!"}<br>${prof?`Há <b style="color:var(--y)">${f.qs.length} pistas ❗</b> na sala: cada pista é uma pergunta${f.tx?" e mostra um <b>trecho do texto</b>":""}.`:`São <b style="color:var(--y)">${f.qs.length} perguntas</b>. Para cada uma, ache <b>3 pistas ❗</b> com <b>dicas</b> e depois fale com o Tech Lead para responder.`}<br>❤️ x3 · 🔍 x1`;
+ go("sIntro");SFX.open();
+}
+$("#inGo").onclick=()=>startScene();
+
+/* ---------------- MISTO (arcade) ---------------- */
+function startMisto(){G.mistoN=0;G.mistoPts=0;nextMisto()}
+function nextMisto(){const seen=st.get("seenQ",{});const lvMax=1.5+Math.min(2.5,G.mistoN*.35);
+ let pool=shuf(Q.filter(q=>q.lv<=lvMax+.5&&q.src==="caso")).sort((a,b)=>(seen[a.id]||0)-(seen[b.id]||0)).slice(0,40);
+ const qs=[];const used=new Set();for(const q of shuf(pool)){if(qs.length<5&&!used.has(q.d)){qs.push(q);used.add(q.d)}}
+ while(qs.length<5)qs.push(pool.find(q=>!qs.includes(q)));
+ qs.sort((a,b)=>a.lv-b.lv);const now=Date.now();qs.forEach(q=>seen[q.id]=now);st.set("seenQ",seen);
+ const cena=pick(["escritorio","servidores","homeoffice","reuniao","cafe"]);
+ startFase(null,0,{qs,cena,nome:LOCAL[cena],n:G.mistoN+1,d:"misto"});
+}
+
+/* ---------------- CENA ---------------- */
+const cv=$("#cv"),cx=cv.getContext("2d");cx.imageSmoothingEnabled=false;
+function partesTexto(tx){const raw=TXT[tx].replace(/<b>.*?<\/b><br>/,"");const ps=raw.split(/(?=\(\d+\))/).map(s=>s.trim()).filter(Boolean);
+ return ps}
+function startScene(){const f=G.fase;const m=MAPS[f.cena]||MAPS.delegacia;G.map=m.map(r=>r.split(""));
+ const free=[];for(let y=1;y<10;y++)for(let x=1;x<19;x++)if(WALK.has(G.map[y][x]))free.push([x,y]);G.free=free;
+ let start=free.filter(([x,y])=>y>=8).sort((a,b)=>Math.abs(a[0]-9.5)-Math.abs(b[0]-9.5))[0]||free[0];
+ G.px=start[0];G.py=start[1];G.dir=1;
+ const bp=free.filter(([x,y])=>{const d=Math.abs(x-G.px)+Math.abs(y-G.py);return d>=2&&d<=4});
+ G.boss=bp.length?{x:bp[0][0],y:bp[0][1]}:{x:free[1][0],y:free[1][1]};
+ G.partes=f.tx?partesTexto(f.tx):null;G.dicaTxt=[];
+ G.got=0;G.busy=false;G.path=[];spawnClues();go("sGame");musicStart();
+ const prof=f.cena==="escola";
+ showDialog(prof?"Professora":"Tech Lead",prof?`Bem-vindo à aula, ${G.nome}! Há ${NQ()} pistas ❗ na sala. Cada pista é uma pergunta${f.tx?" e revela um trecho do texto":""}. Depois venha falar comigo.`:`${f.nome}. ${G.nome}, ache as 3 pistas ❗: cada uma traz uma DICA. Depois venha falar comigo para responder a pergunta. São ${NQ()} perguntas nesta fase.`);
+}
+/* 3 pistas por pergunta: cada pista = 1 dica; depois da 3ª, a pergunta */
+function ehPort(){return !!(G.fase&&G.fase.d==="port")}
+function spawnClues(){const free=G.free,bx=G.boss,n=ehPort()?NQ():3;
+ const far=shuf(free.filter(([x,y])=>Math.abs(x-G.px)+Math.abs(y-G.py)>3&&!(x===bx.x&&y===bx.y)));
+ const pts=[];for(const p of far){if(pts.every(q=>Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])>3))pts.push(p);if(pts.length===n)break}
+ for(const p of far){if(pts.length>=n)break;if(!pts.includes(p))pts.push(p)}
+ G.clues=pts.map(p=>({x:p[0],y:p[1],got:false}));G.dk=0;G.pronta=false;G.dicas=ehPort()?[]:montarDicas(G.qs[G.ord],G.ord);hud()}
+function curioDica(d){const L2=(typeof CURIO!=="undefined"&&CURIO[d])||[];if(!L2.length)return "Leia com atenção: termos parecidos costumam ser as alternativas erradas.";
+ const k="dicaIdx_"+d,i=st.get(k,Math.floor(Math.random()*L2.length))%L2.length;st.set(k,i+1);const c=L2[i];return `💡 Você sabia que ${c.s} ${c.p}`}
+function montarDicas(q,ord){
+ if(q.src==="caso"&&q.ctx&&q.ctx.length>=3)return q.ctx.slice(0,3).map(t=>"🔎 "+t);
+ const tok=t=>(t||"").toLowerCase().replace(/<[^>]+>/g," ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-z0-9º]{5,}/g)||[];
+ const stem=new Set(tok(q.q)),chave=tok(q.o[q.c]).filter(w=>!stem.has(w));
+ const boas=[];if(q.e)q.e.forEach((t,j)=>{if(j===q.c||/^correto|^certa/i.test(t))return;const w=tok(t);if(chave.some(x=>w.includes(x)))return;boas.push("📝 Anotação da investigação: "+t)});
+ const out=[`📁 Assunto do caso: ${TEMAS[q.d].nome}${q.tt?" · "+q.tt:""}.`+(boas.length?" "+boas.shift():"")];
+ while(out.length<3)out.push(boas.length?boas.shift():curioDica(q.d));
+ return out}
+function hud(){$("#hCase").textContent=G.misto?`MISTO F${G.mistoN+1}`:`FASE ${G.fase.n}`;$("#hLife").textContent="♥".repeat(Math.max(0,G.vidas))+"♡".repeat(3-Math.max(0,G.vidas));$("#hClue").textContent=ehPort()?`PISTAS ${G.got}/${NQ()}`:`PERG ${Math.min(G.ord+1,NQ())}/${NQ()} · DICA ${G.dk||0}/3`;$("#hPts").textContent=`${G.res.filter(r=>r).length} ACERTOS`;$("#hLupa").textContent=G.lupa?"🔍x1":"🔍x0";$("#qLife").textContent=$("#hLife").textContent}
+const blocked=(x,y)=>x<0||y<0||y>=G.map.length||x>=G.map[0].length||!WALK.has(G.map[y][x])||(G.boss&&G.boss.x===x&&G.boss.y===y);
+function move(dx,dy){if(G.busy)return;if(dx)G.dir=dx;const nx=G.px+dx,ny=G.py+dy;if(blocked(nx,ny))return;G.px=nx;G.py=ny;G.frame^=1;SFX.step();
+ const cl=G.clues.find(c=>!c.got&&c.x===nx&&c.y===ny);if(cl)collect(cl)}
+function near(o){return Math.abs(o.x-G.px)+Math.abs(o.y-G.py)<=1}
+function act(){if(dlgOpen()){nextDialog();return}if(G.busy)return;
+ const cl=G.clues.find(c=>!c.got&&near(c));if(cl){collect(cl);return}
+ if(near(G.boss)){talkBoss();return}
+ toast("Nada aqui. Procure os ❗ ou "+(G.fase.cena==="escola"?"a professora.":"o Tech Lead."))}
+function collect(cl){cl.got=true;G.got++;SFX.clue();
+ if(ehPort()){const q=G.qs[G.ord];const ps=G.partes,n=ps?ps.length:0,c0=ps?ps.slice(Math.floor(G.ord*n/NQ()),Math.floor((G.ord+1)*n/NQ())):[],parte=ps?(c0.length?c0:[ps[Math.min(n-1,Math.floor(G.ord*n/NQ()))]]).join(" "):null;hud();
+  showDialog(`Pista ${G.got}/${NQ()}`,parte?`📖 Trecho do texto: ${parte}`:`Questão de Língua Portuguesa${q.tt?" sobre "+q.tt.toLowerCase():""}. Vamos lá!`,()=>{musicStop();question()});return}
+ G.dk++;hud();const t=G.dicas[G.dk-1];G.dicaTxt.push(t);const prof="o Tech Lead";
+ if(G.dk>=3)G.pronta=true;
+ showDialog(`Dica ${G.dk}/3 · Pergunta ${G.ord+1}/${NQ()}`,t+(G.dk<3?`  (Faltam ${3-G.dk} pista(s).)`:`  Você juntou as 3 dicas! Vá falar com ${prof} para responder a pergunta.`))}
+function talkBoss(){const prof=G.fase.cena==="escola",quem=prof?"Professora":"Tech Lead";
+ if(G.res.length>=NQ()){const ac=G.res.filter(r=>r).length;showDialog(quem,ac>=4?"Excelente trabalho! Fase concluída.":"Fase concluída! Revise os erros para ir ainda melhor.",()=>{musicStop();endFase(true)});return}
+ if(ehPort()){showDialog(quem,`Ainda faltam ${NQ()-G.res.length} pista(s) ❗ na sala, ${G.nome}. Cada pista é uma pergunta.`);return}
+ if(!G.pronta){showDialog(quem,`Ainda faltam ${3-G.dk} pista(s) ❗, ${G.nome}. Junte as 3 dicas e volte aqui para a pergunta.`);return}
+ showDialog(quem,`Muito bem, ${G.nome}. Com essas 3 dicas, responda:`,()=>{musicStop();question()})}
+function resumoPistas(){const ac=G.res.filter(r=>r).length;let t=`Pergunta ${Math.min(G.ord+1,NQ())}/${NQ()} · Dicas: ${G.dk||0}/3 · Acertos: ${ac} · Vidas: ${G.vidas}.`;
+ if(G.dicas&&G.dk)t+=" Dicas desta pergunta: "+G.dicas.slice(0,G.dk).join(" | ");return t}
+/* diálogo máquina de escrever */
+let D={timer:null,full:"",cb:null,typing:false};
+const dlgOpen=()=>$("#dlg").style.display==="block";
+function showDialog(who,txt,cb){G.busy=true;$("#dlg").style.display="block";$("#dWho").textContent=who.toUpperCase();D.full=txt;D.cb=cb||null;D.typing=true;let i=0;$("#dTxt").textContent="";clearInterval(D.timer);
+ D.timer=setInterval(()=>{i+=2;$("#dTxt").textContent=D.full.slice(0,i);SFX.text();if(i>=D.full.length){clearInterval(D.timer);D.typing=false}},22)}
+function nextDialog(){if(D.typing){clearInterval(D.timer);$("#dTxt").textContent=D.full;D.typing=false;return}$("#dlg").style.display="none";G.busy=false;const cb=D.cb;D.cb=null;if(cb)cb()}
+/* controles */
+const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+document.addEventListener("keydown",e=>{if(!$("#sGame").classList.contains("on"))return;
+ if(KEYS[e.key]){e.preventDefault();G.path=[];if(dlgOpen())return;move(...KEYS[e.key])}
+ if(e.key===" "||e.key==="Enter"){e.preventDefault();act()}});
+document.querySelectorAll(".dpad button").forEach(b=>{let t=null;const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[b.dataset.k];
+ const go1=()=>{if(dlgOpen())return;G.path=[];move(...d)};
+ b.addEventListener("pointerdown",e=>{e.preventDefault();ac();go1();t=setInterval(go1,170)});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>clearInterval(t)))});
+$("#aBtn").addEventListener("pointerdown",e=>{e.preventDefault();ac();act()});
+$("#dlg").addEventListener("click",()=>nextDialog());
+cv.addEventListener("pointerdown",e=>{ac();if(dlgOpen()){nextDialog();return}if(G.busy)return;const r=cv.getBoundingClientRect();const tx=Math.floor((e.clientX-r.left)/r.width*20),ty=Math.floor((e.clientY-r.top)/r.height*11);
+ const isBoss=G.boss.x===tx&&G.boss.y===ty;if(isBoss&&near(G.boss)){talkBoss();return}
+ const goal=isBoss?((x,y)=>Math.abs(x-tx)+Math.abs(y-ty)===1):((x,y)=>x===tx&&y===ty);
+ const path=bfs(G.px,G.py,goal);if(!path){toast("Não dá para andar até ali.");return}G.path=path;G.pathTarget=isBoss?G.boss:null});
+function bfs(sx,sy,goal){const H=G.map.length,W=G.map[0].length,prev={},q=[[sx,sy]],k=(x,y)=>x+","+y;prev[k(sx,sy)]=null;
+ while(q.length){const [x,y]=q.shift();if(goal(x,y)){const p=[];let c=k(x,y);while(c!==k(sx,sy)){p.unshift(c.split(",").map(Number));c=prev[c]}return p}
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(prev.hasOwnProperty(k(nx,ny))||blocked(nx,ny))continue;prev[k(nx,ny)]=k(x,y);q.push([nx,ny])}}
+ return null}
+setInterval(()=>{if(!$("#sGame").classList.contains("on")||G.busy||!G.path.length)return;const [nx,ny]=G.path.shift();move(nx-G.px,ny-G.py);
+ if(!G.path.length&&G.pathTarget===G.boss&&near(G.boss)){G.pathTarget=null;talkBoss()}},130);
+let tick=0;
+function draw(){requestAnimationFrame(draw);if(!$("#sGame").classList.contains("on")||!G.map)return;tick++;
+ for(let y=0;y<11;y++)for(let x=0;x<20;x++)drawTile(cx,G.map[y][x],x,y,G.fase.cena);
+ G.clues.forEach(c=>{if(c.got)return;const bob=Math.round(Math.sin(tick/8)*2);const X=c.x*16,Y=c.y*16;
+  cx.fillStyle="rgba(255,212,71,.25)";cx.fillRect(X+1,Y+12,14,3);
+  if(c.parte){cx.fillStyle="#120c1e";cx.fillRect(X+3,Y+2+bob,10,10);cx.fillStyle="#fff8e2";cx.fillRect(X+4,Y+3+bob,8,8);cx.fillStyle="#8a1d1b";cx.fillRect(X+5,Y+5+bob,6,1);cx.fillRect(X+5,Y+7+bob,5,1);cx.fillRect(X+5,Y+9+bob,6,1)}
+  else{cx.fillStyle="#120c1e";cx.fillRect(X+5,Y+1+bob,6,10);cx.fillStyle="#ffd447";cx.fillRect(X+6,Y+2+bob,4,6);cx.fillRect(X+6,Y+9+bob,4,2)}
+  if(tick%40<20){cx.fillStyle="#fff";cx.fillRect(X+12,Y+2,2,2);cx.fillRect(X+1,Y+6,2,2)}});
+ drawSprite(cx,G.fase.cena==="escola"?TEACHER:BOSS,G.boss.x*16,G.boss.y*16,G.px<G.boss.x);
+ if(G.res&&G.res.length===NQ()&&tick%30<20){cx.fillStyle="#ffd447";cx.fillRect(G.boss.x*16+6,G.boss.y*16-9,4,6);cx.fillRect(G.boss.x*16+6,G.boss.y*16-2,4,2)}
+ drawSprite(cx,G.frame?AGENT2:AGENT,G.px*16,G.py*16,G.dir<0);
+}
+requestAnimationFrame(draw);
+
+/* ---------------- PERGUNTA ---------------- */
+let answered=false,gone=[];
+function question(){const q=G.qs[G.ord];answered=false;gone=[];
+ $("#qNum").textContent=`PERGUNTA ${G.ord+1}/${NQ()} · ${TEMAS[q.d].nome.toUpperCase()}`;
+ $("#qTit").textContent=q.tx?"📖 LEITURA":q.src==="caso"?"📁 "+q.tt.toUpperCase():"📝 QUESTÃO";
+ let ctx="";
+ if(q.tx)ctx=`<div class="clue" style="border-left-color:#8a1d1b">${TXT[q.tx]}</div>`;
+ else if(!ehPort()&&G.dicas&&G.dicas.length)ctx=G.dicas.map(p=>`<div class="clue">${p}</div>`).join("");else if(q.ctx)ctx=q.ctx.map((p,k)=>`<div class="clue">🔎 ${p}</div>`).join("");
+ $("#qClues").innerHTML=ctx;
+ $("#qText").innerHTML=`<b>${q.q}</b>`;
+ $("#qOpts").innerHTML=q.o.map((t,k)=>`<button class="opt" data-k="${k}"><span class="L">${L[k]}</span><span>${t}</span></button>`).join("");
+ $("#qRes").innerHTML="";$("#lupaBtn").style.display=G.lupa?"":"none";hud();go("sQ");SFX.open();
+}
+$("#qOpts").onclick=e=>{const b=e.target.closest(".opt");if(!b||answered||b.disabled)return;answer(+b.dataset.k)};
+$("#lupaBtn").onclick=()=>{if(!G.lupa||answered)return;G.lupa=0;SFX.lupa();const q=G.qs[G.ord];gone=shuf([0,1,2,3,4].filter(k=>k!==q.c&&k!==q.elim)).slice(0,2);
+ gone.forEach(k=>{const o=document.querySelector(`.opt[data-k="${k}"]`);o.classList.add("gone");o.disabled=true});$("#lupaBtn").style.display="none";hud();toast("🔍 Duas alternativas erradas eliminadas!")};
+function answer(k){answered=true;const q=G.qs[G.ord],ok=k===q.c;
+ document.querySelectorAll(".opt").forEach(o=>{o.disabled=true;const j=+o.dataset.k;if(j===q.c)o.classList.add("ok");else if(j===k)o.classList.add("bad")});
+ $("#lupaBtn").style.display="none";if(!ok)G.vidas--;G.res.push(ok);G.hist=G.hist||[];G.hist.push({q,ok,pick:k});
+ const seen=st.get("seenQ",{});seen[q.id]=Date.now();st.set("seenQ",seen);
+ setTimeout(()=>{ok?SFX.ok():SFX.bad();SFX.stamp()},80);
+ const dead=G.vidas<=0,last=G.ord===NQ()-1;G.pronta=false;
+ const expl=q.e?`<ul class="ex">${q.o.map((t,j)=>`<li><b class="${j===q.c?"c":"w"}">${L[j]} ${j===q.c?"✔":"✘"}</b> ${q.e[j]}</li>`).join("")}</ul>`:`<div style="margin-top:6px">📌 ${q.ex}</div>`;
+ $("#qRes").innerHTML=`<div class="stamp ${ok?"ok":"bad"}">${ok?"ACERTOU!":"ERROU!"}</div>
+ <div class="win">${ok?"":`<div style="color:#ffb3b0">Você marcou ${L[k]}. O certo é <b style="color:#9dffb3">${L[q.c]}</b>: ${q.o[q.c]}</div>`}${expl}</div>
+ <div class="row" style="margin-top:10px"><button class="btn px" id="nextBtn">${dead?"FASE PERDIDA ▶":last?(ehPort()?"FALAR COM A PROFESSORA ▶":"FECHAR O CASO ▶"):"VOLTAR À CENA ▶"}</button></div>`;
+ hud();
+ $("#nextBtn").onclick=()=>{if(dead){endFase(false);return}G.ord++;if(last&&!ehPort()){musicStop();endFase(true);return}go("sGame");musicStart();if(ehPort()){if(last)showDialog("Rádio","Todas as pistas resolvidas! Vá até a professora para fechar a fase.");return}spawnClues();showDialog("Tech Lead",`Próxima pergunta (${G.ord+1}/${NQ()}): ache mais 3 pistas ❗ com as dicas e volte aqui.`)};
+ setTimeout(()=>$("#qRes").scrollIntoView({behavior:"smooth",block:"start"}),150);
+}
+
+/* ---------------- FIM DA FASE ---------------- */
+function endFase(venceu){musicStop();
+ const ac=G.res.filter(r=>r).length,er=G.res.length-ac,estr=venceu?(ac>=NQ()?3:ac===NQ()-1?2:1):0;
+ const hist=(G.hist||[]).slice(-G.res.length);G.hist=[];
+ let extra="",botoes="";
+ if(G.misto){
+  if(venceu){G.mistoN++;const rec=st.get("mistoRec",0);if(G.mistoN>rec)st.set("mistoRec",G.mistoN)}
+  extra=`<div class="win" style="text-align:center">🎲 Modo Misto: ${G.mistoN} fase(s) vencida(s) seguidas · Recorde: ${st.get("mistoRec",0)}</div>`;
+  botoes=venceu?`<button class="btn px" onclick="nextMisto()">PRÓXIMA FASE ▶</button>`:`<button class="btn px" onclick="startMisto()">RECOMEÇAR MISTO</button>`;
+ }else{
+  const d=G.tema,n=G.fase.n;
+  if(venceu){const p=prog();p[d]=p[d]||{};p[d][n]=Math.max(p[d][n]||0,estr);st.set("prog",p)}
+  const temProx=n<FASES[d].length;
+  botoes=venceu&&temProx?`<button class="btn px" onclick="startFase('${d}',${n+1})">PRÓXIMA FASE ▶</button>`:venceu?"":`<button class="btn px" onclick="startFase('${d}',${n})">TENTAR DE NOVO</button>`;
+  botoes+=`<button class="btn alt px" onclick="renderMapa()">MAPA DE FASES</button>`;
+  if(venceu&&!temProx)extra=`<div class="win" style="text-align:center;color:var(--g)">🏆 Você concluiu TODAS as fases de ${TEMAS[d].nome}!</div>`;
+ }
+ venceu?SFX.win():SFX.over();
+ const erros=hist.filter(h=>!h.ok);
+ $("#sEnd").innerHTML=`<div class="big">${venceu?"FASE CONCLUÍDA!":"FASE PERDIDA"}</div>
+ ${venceu?`<div style="font-size:40px">${"⭐".repeat(estr)}${"☆".repeat(3-estr)}</div>`:""}
+ <div class="win" style="text-align:center;font-size:26px">${G.nome}: <b style="color:var(--g)">${ac}</b> acerto(s) e <b style="color:var(--r)">${er}</b> erro(s).</div>${extra}
+ ${erros.length?`<div class="win"><div class="px tiny" style="color:var(--y);margin-bottom:6px">REVISE OS ERROS</div>${erros.map(h=>`<div style="margin:10px 0;border-left:6px solid var(--r);padding-left:10px"><b>${h.q.q}</b><br><span style="color:#ffb3b0">Você: ${h.q.o[h.pick]}</span><br><span style="color:#9dffb3">Certo: ${h.q.o[h.q.c]}</span><br>📌 ${h.q.e?h.q.e[h.q.c]:h.q.ex}</div>`).join("")}</div>`:""}
+ <div class="row">${botoes}<button class="btn ghost px" onclick="renderTemas();go('sTema')">TEMAS</button></div>`;
+ go("sEnd");
+}
+
+/* ===== escolha PC / celular ===== */
+function setModo(m){document.body.classList.toggle("pc",m==="pc");document.body.classList.toggle("mob",m==="mob");st.set("modo",m);$("#mPc").classList.toggle("on",m==="pc");$("#mMob").classList.toggle("on",m==="mob")}
+setModo(st.get("modo",(matchMedia("(pointer:coarse)").matches||innerWidth<760)?"mob":"pc"));
+$("#mPc").onclick=()=>{SFX.sel();setModo("pc")};$("#mMob").onclick=()=>{SFX.sel();setModo("mob")};
+function showStatus(){if(dlgOpen()){nextDialog();return}showDialog("Status",resumoPistas())}
+$("#bBtn").addEventListener("pointerdown",e=>{e.preventDefault();ac();SFX.sel();showStatus()});
+$("#selBtn").addEventListener("click",()=>{setSnd(!SND.on);toast(SND.on?"Som ligado":"Som desligado");if(SND.on)musicStart()});
+$("#stBtn").addEventListener("click",function(){if(!this.dataset.arm){this.dataset.arm=1;this.textContent="DE NOVO?";setTimeout(()=>{this.dataset.arm="";this.textContent="SAIR"},2500);return}this.dataset.arm="";this.textContent="SAIR";musicStop();renderTemas();go("sTema")});
+document.addEventListener("dblclick",e=>{if(document.body.classList.contains("mob"))e.preventDefault()},{passive:false});
+function fullscreen(){try{const d=document;if(d.fullscreenElement){d.exitFullscreen()}else{const p=d.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>toast("Use F11 para tela cheia"))}}catch(e){toast("Use F11 para tela cheia")}}
+$("#fsBtn").onclick=fullscreen;$("#hFs").onclick=fullscreen;
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();
+ if(k==="f"){e.preventDefault();fullscreen()}
+ if(k==="m"){setSnd(!SND.on);toast(SND.on?"Som ligado":"Som desligado");if(SND.on&&$("#sGame").classList.contains("on"))musicStart()}
+ if(k==="p"&&$("#sGame").classList.contains("on")){if(dlgOpen())nextDialog();else showDialog("Status",resumoPistas())}
+ if($("#sIntro").classList.contains("on")&&(k==="enter"||k===" ")){e.preventDefault();startScene();return}
+ /* respostas só com mouse/toque */
+});
+/* VOCÊ SABIA? (vem do dados.js) */
+
+/* ===== tela VOCÊ SABIA ===== */
+let curioVolta="sTema";
+function curioStats(){return st.get("curio",{})}
+function renderSabia(){const c=curioStats();
+ $("#sEnd").innerHTML=`<div class="big">💡 VOCÊ SABIA?</div><p class="sub">Escolha o tema. Curiosidades de programação que ajudam no jogo. Se não souber, eu explico.</p>
+ <div class="grid">${Object.entries(TEMAS).map(([d,t])=>{const x=c[d]||{},n=CURIO[d].length,vis=Object.keys(x).length,sab=Object.values(x).filter(v=>v===1).length;
+  return `<button class="tema" data-c="${d}"><b>${t.ic} ${t.nome.toUpperCase()}</b>${n} curiosidades<br><small>Vistas: ${vis}/${n} · já sabia: ${sab}</small></button>`}).join("")}</div>
+ <div class="row"><button class="btn ghost px" id="cVolta">◀ VOLTAR</button></div>`;
+ go("sEnd");
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{SFX.sel();showCurio(b.dataset.c)});
+ $("#cVolta").onclick=()=>{SFX.sel();if(curioVolta==="sTema")renderTemas();go(curioVolta)};
+}
+function showCurio(d,idx){const c=curioStats(),x=c[d]||{},L=CURIO[d];
+ if(idx==null){const nv=L.map((_,i)=>i).filter(i=>!(i in x));const pool=nv.length?nv:L.map((_,i)=>i);idx=pool[Math.floor(Math.random()*pool.length)];if(!nv.length)toast("Você já viu todas! Repetindo para revisar.")}
+ const k=L[idx],t=TEMAS[d];
+ $("#sEnd").innerHTML=`<div class="big">💡 VOCÊ SABIA?</div><p class="sub">${t.ic} ${t.nome}</p>
+ <div class="curio"><div class="tag">VOCÊ SABIA QUE...</div><div class="per">...${k.s}</div><div id="cRes"></div></div>
+ <div class="row" id="cBtns"><button class="btn px" id="cSim">✅ JÁ SABIA</button><button class="btn alt px" id="cNao">🤔 NÃO SABIA</button><button class="btn ghost px" id="cMat0">TEMAS</button></div>`;
+ go("sEnd");
+ const fim=(sabia)=>{const c2=curioStats();c2[d]=c2[d]||{};c2[d][idx]=sabia?1:0;st.set("curio",c2);
+  sabia?SFX.ok():SFX.clue();
+  $("#cRes").innerHTML=(sabia?`<div class="exp"><span class="ok">MANDOU BEM! 👏</span><br>Só para fixar: ${k.e}</div>`:`<div class="exp"><span class="no">EU EXPLICO 👇</span><br>${k.e}</div>`)+`<div class="prova">💻 <b>Na prática:</b> ${k.p}</div>`;
+  $("#cBtns").innerHTML=`<button class="btn px" id="cProx">PRÓXIMA ▶</button><button class="btn ghost px" id="cMat">TEMAS</button>`;
+  $("#cProx").onclick=()=>{SFX.sel();showCurio(d)};$("#cMat").onclick=()=>{SFX.sel();renderSabia()};};
+ $("#cMat0").onclick=()=>{SFX.sel();renderSabia()};$("#cSim").onclick=()=>fim(true);$("#cNao").onclick=()=>fim(false);
+}
+$("#sabiaBtn").onclick=()=>{SFX.sel();curioVolta="sTema";renderSabia()};
+$("#sabiaBtn2").onclick=()=>{SFX.sel();curioVolta="sTitle";renderSabia()};
+
+$("#desBtn").onclick=function(){if(answered)return;if(!this.dataset.arm){this.dataset.arm=1;this.textContent="CERTEZA? TOQUE DE NOVO";setTimeout(()=>{this.dataset.arm="";this.textContent="🏳️ DESISTIR"},2500);return}this.dataset.arm="";this.textContent="🏳️ DESISTIR";musicStop();renderTitle();go("sTitle")};
+;(function(){try{const n=JSON.parse(localStorage.getItem("estudosDEV:nome")||"null");const i=document.getElementById("nome");if(n&&i&&!i.value)i.value=n}catch(e){}})();
+
+$("#voltarG").onclick=function(){const on=id=>$("#"+id).classList.contains("on");SFX.sel();
+ if(on("sTitle")){location.href="index.html";return}
+ if(on("sTema")){go("sTitle");renderTitle();return}
+ if(on("sGame")||on("sQ")){if(!this.dataset.arm){this.dataset.arm=1;this.textContent="SAIR DA FASE?";setTimeout(()=>{this.dataset.arm="";this.textContent="◀ VOLTAR"},2500);return}this.dataset.arm="";this.textContent="◀ VOLTAR";musicStop();if(dlgOpen())nextDialog();if(G.tema&&!G.misto&&FASES[G.tema])renderMapa();else{renderTemas();go("sTema")}return}
+ if(on("sIntro")){if(G.tema&&!G.misto&&FASES[G.tema])renderMapa();else{renderTemas();go("sTema")}return}
+ renderTemas();go("sTema")};
+renderTitle();
+</script>
+</body>
+</html>
